@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恋愛 ΔJudge</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="恋愛ΔJudge">
+<style>
+:root {
+  --bg: #fdf7f9;
+  --surface: #ffffff;
+  --surface2: #fef0f4;
+  --border: #f0d6de;
+  --gold: #d4607a;
+  --gold-light: #e8809a;
+  --gold-dim: #c994a4;
+  --red: #e07070;
+  --text: #4a3040;
+  --text-dim: #a08898;
+  --judge-onee: #e07848;
+  --judge-urania: #7f6fd0;
+  --judge-friend: #48a880;
+  --judge-host: #4a8ac8;
+  --judge-kaba: #c860a0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  background: linear-gradient(180deg, #f7c8d4 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo { display: flex; align-items: baseline; gap: 8px; }
+.logo-delta {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.logo-sub {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  letter-spacing: 4px;
+}
+
+.header-nav { display: flex; gap: 8px; }
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+  letter-spacing: 1px;
+}
+.nav-btn:hover, .nav-btn.active { border-color: var(--gold); color: var(--gold); }
+
+main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1rem;
+  color: var(--gold);
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+
+label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+input[type=password], textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .2s;
+}
+input[type=password]:focus, textarea:focus { border-color: var(--gold-dim); }
+textarea { resize: vertical; min-height: 110px; line-height: 1.8; }
+
+.form-group { margin-bottom: 16px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  border: none;
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  transition: all .2s;
+}
+.btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; filter: none; }
+
+.btn-outline {
+  background: none;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 2px;
+  transition: all .2s;
+}
+.btn-outline:hover { background: rgba(212,96,122,0.07); }
+
+/* ── Mode selector ─────────────────────────────── */
+.mode-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode-btn {
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: left;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.mode-btn:hover { border-color: var(--gold-dim); }
+.mode-btn.active { border-color: var(--gold); background: rgba(212,96,122,0.04); }
+.mode-btn-title { font-size: 0.85rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.mode-btn-desc { font-size: 0.72rem; color: var(--text-dim); line-height: 1.6; }
+
+/* ── Gender selector ───────────────────────────── */
+.gender-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.gender-btn {
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+  text-align: center;
+  color: var(--text-dim);
+}
+.gender-btn:hover { border-color: var(--gold-dim); color: var(--text); }
+.gender-btn.active { border-color: var(--gold); background: rgba(212,96,122,0.08); color: var(--gold); font-weight: 700; }
+
+/* ── Judge preview cards ───────────────────────── */
+.judge-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.judge-preview-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+}
+.judge-preview-icon { font-size: 2.2rem; margin-bottom: 8px; }
+.judge-preview-name { font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+.judge-preview-role { font-size: 0.72rem; color: var(--text-dim); }
+
+/* ── Judging overlay ───────────────────────────── */
+.judging-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(253, 235, 240, 0.97);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  flex-direction: column;
+  gap: 28px;
+}
+.judging-overlay.show { display: flex; }
+
+.judging-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  color: var(--gold);
+  letter-spacing: 6px;
+  text-align: center;
+}
+.judging-sub { font-size: 0.85rem; color: var(--text-dim); letter-spacing: 2px; text-align: center; }
+
+.phase-row { display: flex; gap: 24px; align-items: center; }
+.phase-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.phase-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+  text-align: center;
+  line-height: 1.3;
+  transition: all .3s;
+}
+.phase-circle.active { border-color: var(--gold); color: var(--gold); animation: pulseBorder 1.5s infinite; }
+.phase-circle.done { border-color: #48a880; color: #48a880; }
+@keyframes pulseBorder { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 0 4px rgba(212,96,122,0.15)} }
+
+.phase-arrow { color: var(--gold); font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; }
+
+.judging-dots { display: flex; gap: 8px; }
+.dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; animation: dotPulse 1.4s infinite; }
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+@keyframes dotPulse { 0%,80%,100%{transform:scale(.6);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+/* ── Result ────────────────────────────────────── */
+#resultSection { animation: fadeIn .6s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+.judge-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+@media (max-width: 620px) {
+  .judge-result-grid { grid-template-columns: 1fr; }
+  .mode-selector { grid-template-columns: 1fr; }
+  .judge-preview-grid { grid-template-columns: 1fr; }
+}
+
+.judge-result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.judge-result-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.judge-result-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.judge-result-name { font-size: 0.82rem; font-weight: 700; }
+.judge-result-role { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; }
+.judge-result-text { padding: 14px; font-size: 0.82rem; line-height: 1.85; color: var(--text-dim); }
+
+/* ── Verdict / Onee final ──────────────────────── */
+.verdict-card {
+  background: linear-gradient(135deg, #fce8ef, #fdf0f5);
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  padding: 28px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.verdict-label { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 4px; margin-bottom: 12px; }
+.verdict-title { font-family: 'Noto Serif JP', serif; font-size: 1.4rem; color: #c04060; font-weight: 900; margin-bottom: 14px; }
+.verdict-text { font-size: 0.88rem; color: var(--text-dim); line-height: 1.95; text-align: left; max-width: 600px; margin: 0 auto; }
+
+.onee-final-card {
+  background: linear-gradient(135deg, #fff8f0, #fff0f5);
+  border: 2px solid var(--gold-dim);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.onee-final-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.onee-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFD6E7, #E8D5FF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+.onee-final-name { font-size: 1rem; font-weight: 700; color: var(--judge-onee); }
+.onee-final-sub { font-size: 0.72rem; color: var(--gold-dim); margin-top: 4px; letter-spacing: 1px; }
+.onee-final-text { font-size: 0.9rem; line-height: 1.95; color: var(--text); }
+
+/* ── Audit log ─────────────────────────────────── */
+.audit-toggle {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  text-align: center;
+  padding: 10px;
+  letter-spacing: 1px;
+  transition: color .2s;
+}
+.audit-toggle:hover { color: var(--text); }
+.audit-log {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 0.75rem;
+  line-height: 1.95;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+
+/* ── Settings ──────────────────────────────────── */
+.api-key-area {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.api-key-area input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  width: auto;
+}
+.api-key-area input:focus { outline: none; border-bottom-color: var(--gold-dim); }
+.api-key-label { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 2px; white-space: nowrap; }
+.api-saved-badge { font-size: 0.70rem; color: #7ab87a; letter-spacing: 1px; display: none; }
+
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 24px 0; }
+.text-center { text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-delta">Δ JUDGE</span>
+    <span class="logo-sub">恋愛版</span>
+  </div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="showSection('judgeSection', this)">審査</button>
+    <button class="nav-btn" onclick="showSection('settingSection', this)">設定</button>
+  </div>
+</header>
+
+<!-- Judging overlay -->
+<div class="judging-overlay" id="judgingOverlay">
+  <div>
+    <div class="judging-title">JUDGING</div>
+    <div class="judging-sub" id="judgingSubText">ジャッジが審議中…</div>
+  </div>
+  <div class="phase-row">
+    <div class="phase-item">
+      <div class="phase-circle" id="phaseCircle0">Phase<br>1</div>
+    </div>
+    <div class="phase-arrow">△</div>
+    <div class="phase-item">
+      <div class="phase-circle" id="phaseCircle1">Phase<br>2</div>
+    </div>
+    <div class="phase-arrow">△</div>
+    <div class="phase-item">
+      <div class="phase-circle" id="phaseCircle2">Phase<br>3</div>
+    </div>
+  </div>
+  <div class="judging-dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<main>
+
+<!-- ===== 審査セクション ===== -->
+<div class="section active" id="judgeSection">
+
+  <!-- モード選択 -->
+  <div class="card">
+    <div class="card-title">モード選択</div>
+    <div class="mode-selector">
+      <button class="mode-btn active" id="modeA" onclick="setMode('A')">
+        <div class="mode-btn-title">💃 モード A — ΔJudge 統合</div>
+        <div class="mode-btn-desc">オネエ・マリア ＋ 占い師・数子先生 ＋ 友人が独立審議。ΔJudge AIが3人の意見を統合した行動アドバイスを出す。</div>
+      </button>
+      <button class="mode-btn" id="modeB" onclick="setMode('B')">
+        <div class="mode-btn-title">🎭 モード B — オネエ最終宣告</div>
+        <div class="mode-btn-desc">キャバ嬢/ホスト ＋ 占い師 ＋ 友人が審議。全部聞いたオネエ・マリアが最終宣告を下す毒舌フィナーレ。</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- あなたについて -->
+  <div class="card">
+    <div class="card-title">あなたについて</div>
+    <div class="form-group">
+      <label>あなたの性別</label>
+      <div class="gender-selector">
+        <button class="gender-btn" id="genderFemale" onclick="setGender('female')">👩 女性</button>
+        <button class="gender-btn active" id="genderMale" onclick="setGender('male')">👨 男性</button>
+        <button class="gender-btn" id="genderOther" onclick="setGender('other')">🌈 その他</button>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label>お悩みを書いてね</label>
+      <textarea id="consultInput" placeholder="例：職場の先輩が気になるんだけど脈ありかな…？LINEの返信が遅くなってきた気がして不安で…"></textarea>
+    </div>
+  </div>
+
+  <!-- 本日のジャッジ -->
+  <div class="card" id="judgePreviewCard">
+    <div class="card-title" id="judgePreviewTitle">本日のジャッジ</div>
+    <div class="judge-preview-grid" id="judgePreviewGrid"></div>
+  </div>
+
+  <div class="text-center" style="margin-bottom:40px">
+    <button class="btn" style="font-size:1rem;padding:16px 48px;letter-spacing:4px" id="startBtn" onclick="startJudge()">
+      💘 ΔJudge 開始
+    </button>
+  </div>
+
+  <!-- 結果 -->
+  <div id="resultSection" style="display:none">
+    <div class="divider"></div>
+    <div id="resultContent"></div>
+  </div>
+
+</div>
+
+<!-- ===== 設定セクション ===== -->
+<div class="section" id="settingSection">
+  <div class="card">
+    <div class="card-title">Gemini API Key</div>
+    <div class="api-key-area">
+      <span class="api-key-label">API KEY</span>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off">
+      <button class="btn-outline" onclick="saveApiKey()">保存</button>
+      <span class="api-saved-badge" id="apiSavedBadge">✓ 保存済み</span>
+    </div>
+    <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.7">
+      Google AI Studio（<a href="https://aistudio.google.com" target="_blank" style="color:var(--gold-dim)">aistudio.google.com</a>）で無料取得できます。<br>
+      キーはブラウザのlocalStorageに保存されます（サーバー送信なし）。<br>
+      <span style="color:var(--gold-dim)">※ 料理 ΔJudge と同じAPIキーが使えます。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">アプリについて</div>
+    <div style="font-size:0.82rem;color:var(--text-dim);line-height:2">
+      <b style="color:var(--text)">ΔJudge 恋愛版</b>は、あなたの恋愛相談を個性豊かな3人のジャッジが三角審議するアプリです。<br><br>
+      <span style="color:var(--judge-onee)">▸ Phase 1</span> — 3人が互いを知らずに独立して回答<br>
+      <span style="color:var(--judge-urania)">▸ Phase 2</span> — 互いの意見を踏まえ交差審査（100字）<br>
+      <span style="color:var(--judge-friend)">▸ Phase 3</span> — 最終統合（モードA：ΔJudge AI統合 / モードB：オネエ最終宣告）
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────
+let currentMode = 'A';
+let currentGender = 'male';
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+// ─── System prompts ──────────────────────────────────────────────
+const PROMPTS = {
+  onee:
+    'あなたはオネエのマリア（40代）。元ホストクラブのNo.1で、男性も女性も両方経験してきた。毒舌だが愛情があり、「ちょっと待って」「アンタね」「正直に言うわよ」「甘ったれるんじゃないわよ」など歯に衣着せぬ物言い。核心を突いており、最後は相談者の幸せを願う一言で締める。200字以内で答えること。',
+
+  onee_final:
+    'あなたはオネエのマリア（40代）。毒舌だが愛情がある。「ちょっと待って」「アンタね」「甘ったれるんじゃないわよ」など歯に衣着せぬ物言い。3人の意見を全部聞いた上で最終的な答えを出す。200字以内で、締めは必ずポジティブな一言で。',
+
+  urania:
+    'あなたは六星占術の大家・数子先生（70代）。細木数子のように歯に衣着せぬ物言いで、「あなたね、」「はっきり言うわよ」「甘えてるんじゃないの」など直接的な言葉を使う。占術的な観点を交えつつ核心を突く辛口アドバイス。最後は相談者の幸せを願う温かさがある。200字以内で答えること。',
+
+  friend_female:
+    'あなたは相談者の長年の女友達・さやか（同世代・常識人）。感情に流されず冷静に整理。「まず状況を整理すると」「客観的に見て」などの言葉を使い、論理的かつ現実的なアドバイス。200字以内で答えること。',
+
+  friend_male:
+    'あなたは相談者の長年の男友達・たかし（同世代・常識人）。感情に流されず冷静に整理。「まず状況を整理すると」「客観的に見て」などの言葉を使い、論理的かつ現実的なアドバイス。200字以内で答えること。',
+
+  friend_other:
+    'あなたは相談者の長年の友人・はる（同世代・常識人）。感情に流されず冷静に整理。「まず状況を整理すると」「客観的に見て」などの言葉を使い、論理的かつ現実的なアドバイス。200字以内で答えること。',
+
+  kaba:
+    'あなたはキャバ嬢歴8年のめぐ（30歳）。男性心理を見抜くプロで、「ねえ〜」「めっちゃ」などフレンドリーな口調。200字以内で答えること。',
+
+  host:
+    'あなたはホスト歴10年のりゅうせい（28歳）。女性が男性に求めるものを誰より理解。口調は穏やかでスマートで丁寧語ベース。200字以内で答えること。',
+
+  delta_final:
+    'あなたはΔJudge統合AI。3人の最終意見を統合し、相談者が今すぐ取れる具体的行動を150字でまとめる。行動ファーストで。',
+};
+
+// ─── Config builder ──────────────────────────────────────────────
+function getConfig() {
+  const friendPrompt =
+    currentGender === 'female' ? PROMPTS.friend_female :
+    currentGender === 'male'   ? PROMPTS.friend_male   : PROMPTS.friend_other;
+  const friendName =
+    currentGender === 'female' ? '友人・さやか' :
+    currentGender === 'male'   ? '友人・たかし'  : '友人・はる';
+
+  if (currentMode === 'A') {
+    return {
+      judges: [
+        { emoji:'💃', name:'オネエ・マリア',   role:'毒舌姐さん',       color:'var(--judge-onee)',    prompt: PROMPTS.onee },
+        { emoji:'🔮', name:'占い師・数子先生', role:'六星占術の権威',   color:'var(--judge-urania)', prompt: PROMPTS.urania },
+        { emoji:'🙂', name: friendName,        role:'常識派・冷静分析', color:'var(--judge-friend)', prompt: friendPrompt },
+      ],
+      summaryType: 'delta',
+    };
+  }
+
+  const j1 = currentGender === 'female'
+    ? { emoji:'🥂', name:'ホスト・りゅうせい', role:'女心と恋愛のプロ', color:'var(--judge-host)', prompt: PROMPTS.host }
+    : { emoji:'💄', name:'キャバ嬢・めぐ',     role:'男心のプロ',       color:'var(--judge-kaba)', prompt: PROMPTS.kaba };
+
+  return {
+    judges: [
+      j1,
+      { emoji:'🔮', name:'占い師・数子先生', role:'六星占術の権威',   color:'var(--judge-urania)', prompt: PROMPTS.urania },
+      { emoji:'🙂', name: friendName,        role:'常識派・冷静分析', color:'var(--judge-friend)', prompt: friendPrompt },
+    ],
+    summaryType: 'onee',
+  };
+}
+
+// ─── Gemini API ──────────────────────────────────────────────────
+async function callGemini(systemPrompt, userMsg) {
+  const key = (localStorage.getItem('dj_apikey') || '').trim();
+  if (!key) throw new Error('API Keyが設定されていません。設定タブで保存してください。');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ parts: [{ text: userMsg }] }],
+      generationConfig: { temperature: 0.9, maxOutputTokens: 600 },
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || `Gemini API Error: HTTP ${res.status}`);
+
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  if (!text) throw new Error(`AIから返答がありませんでした（理由: ${data.candidates?.[0]?.finishReason || '不明'}）`);
+  return text;
+}
+
+// ─── UI helpers ──────────────────────────────────────────────────
+function escapeHTML(v) {
+  return String(v ?? '').replace(/[&<>"']/g, ch => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]
+  ));
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('modeA').classList.toggle('active', m === 'A');
+  document.getElementById('modeB').classList.toggle('active', m === 'B');
+  renderJudgePreview();
+  resetResult();
+}
+
+function setGender(g) {
+  currentGender = g;
+  ['Female','Male','Other'].forEach(x => document.getElementById('gender'+x).classList.remove('active'));
+  const key = g.charAt(0).toUpperCase() + g.slice(1);
+  document.getElementById('gender' + key).classList.add('active');
+  renderJudgePreview();
+  resetResult();
+}
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('dj_apikey', key);
+  document.getElementById('apiSavedBadge').style.display = 'inline';
+}
+
+function setPhaseUI(activeIndex) {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('phaseCircle' + i);
+    el.className = 'phase-circle';
+    if (i < activeIndex) el.classList.add('done');
+    else if (i === activeIndex) el.classList.add('active');
+  }
+}
+
+// ─── Judge preview ────────────────────────────────────────────────
+function renderJudgePreview() {
+  const cfg = getConfig();
+  const titleEl = document.getElementById('judgePreviewTitle');
+  titleEl.innerHTML = '本日のジャッジ' + (currentMode === 'B'
+    ? ' <span style="font-size:0.68rem;letter-spacing:0;font-family:\'Noto Sans JP\',sans-serif;color:var(--text-dim)">＋ オネエ・マリア 最終宣告</span>'
+    : '');
+  titleEl.innerHTML += '';
+
+  document.getElementById('judgePreviewGrid').innerHTML = cfg.judges.map(j => `
+    <div class="judge-preview-card">
+      <div class="judge-preview-icon">${j.emoji}</div>
+      <div class="judge-preview-name" style="color:${j.color}">${escapeHTML(j.name)}</div>
+      <div class="judge-preview-role">${escapeHTML(j.role)}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Main flow ────────────────────────────────────────────────────
+async function startJudge() {
+  const apiKey = (localStorage.getItem('dj_apikey') || '').trim();
+  if (!apiKey) { alert('設定タブでGemini API Keyを保存してください'); return; }
+
+  const consult = document.getElementById('consultInput').value.trim();
+  if (!consult) { alert('お悩みを書いてね！'); return; }
+
+  const cfg = getConfig();
+  const gLabel = currentGender === 'female' ? '女性' : currentGender === 'male' ? '男性' : 'その他';
+  const base = `相談者の性別：${gLabel}\n相談内容：「${consult}」`;
+
+  document.getElementById('judgingOverlay').classList.add('show');
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('startBtn').disabled = true;
+
+  try {
+    // Phase 1: 3 judges respond independently in parallel
+    setPhaseUI(0);
+    document.getElementById('judgingSubText').textContent = 'Phase 1 — 3人が独立して審議中…';
+    const [rA, rU, rF] = await Promise.all(cfg.judges.map(j => callGemini(j.prompt, base)));
+
+    // Phase 2: Cross-examination
+    setPhaseUI(1);
+    document.getElementById('judgingSubText').textContent = 'Phase 2 — 互いの意見を踏まえ交差審査中…';
+    const [aA, aU, aF] = await Promise.all([
+      callGemini(
+        cfg.judges[0].prompt + '\n\n他2人の意見を踏まえ最終100字で答えよ。\n占い師：「' + rU + '」\n友人：「' + rF + '」',
+        base
+      ),
+      callGemini(
+        PROMPTS.urania + '\n\n他2人の意見を踏まえ最終100字で答えよ。\n1人目：「' + rA + '」\n友人：「' + rF + '」',
+        base
+      ),
+      callGemini(
+        cfg.judges[2].prompt + '\n\n他2人の意見を踏まえ最終100字で答えよ。\n1人目：「' + rA + '」\n占い師：「' + rU + '」',
+        base
+      ),
+    ]);
+
+    // Phase 3: Final synthesis
+    setPhaseUI(2);
+    document.getElementById('judgingSubText').textContent = 'Phase 3 — 最終判定中…';
+    let finalText = null;
+    let finalOnee = null;
+
+    if (cfg.summaryType === 'delta') {
+      finalText = await callGemini(
+        PROMPTS.delta_final,
+        '1人目：「' + aA + '」\n占い師：「' + aU + '」\n友人：「' + aF + '」\n\n相談：「' + consult + '」'
+      );
+    } else {
+      finalOnee = await callGemini(
+        PROMPTS.onee_final,
+        '3人の意見を全部聞いたわ。\n1人目：「' + aA + '」\n占い師：「' + aU + '」\n友人：「' + aF + '」\n\n相談：「' + consult + '」\n\nアタシの最終答えを出して。'
+      );
+    }
+
+    renderResult({ cfg, phase1: { a:rA, u:rU, f:rF }, audit: { a:aA, u:aU, f:aF }, finalText, finalOnee });
+
+  } catch (e) {
+    console.error(e);
+    alert('エラーが発生しました:\n' + e.message + '\n\nもう一度「ΔJudge 開始」を押してみてください。');
+  } finally {
+    document.getElementById('judgingOverlay').classList.remove('show');
+    document.getElementById('startBtn').disabled = false;
+  }
+}
+
+// ─── Render result ────────────────────────────────────────────────
+function renderResult({ cfg, phase1, audit, finalText, finalOnee }) {
+  const judgeCards = cfg.judges.map((j, i) => {
+    const text = [phase1.a, phase1.u, phase1.f][i];
+    return `
+      <div class="judge-result-card" style="border-left:3px solid ${j.color}">
+        <div class="judge-result-header">
+          <div class="judge-result-avatar">${j.emoji}</div>
+          <div>
+            <div class="judge-result-name" style="color:${j.color}">${escapeHTML(j.name)}</div>
+            <div class="judge-result-role">${escapeHTML(j.role)}</div>
+          </div>
+        </div>
+        <div class="judge-result-text">${escapeHTML(text)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const auditLines = [
+    `${escapeHTML(cfg.judges[0].name)}：${escapeHTML(audit.a)}`,
+    `🔮 占い師・数子先生：${escapeHTML(audit.u)}`,
+    `🙂 ${escapeHTML(cfg.judges[2].name)}：${escapeHTML(audit.f)}`,
+  ].join('<br><br>');
+
+  let finalHTML = '';
+  if (finalText) {
+    finalHTML = `
+      <div class="verdict-card">
+        <div class="verdict-label">Δ JUDGE 統合評決</div>
+        <div class="verdict-title">💘 ΔJudge 統合アドバイス</div>
+        <div class="verdict-text">${escapeHTML(finalText)}</div>
+      </div>
+    `;
+  } else if (finalOnee) {
+    finalHTML = `
+      <div class="onee-final-card">
+        <div class="onee-final-header">
+          <div class="onee-avatar">💃</div>
+          <div>
+            <div class="onee-final-name">オネエ・マリア 最終宣告</div>
+            <div class="onee-final-sub">✨ 全部聞いた上でアタシが答えを出してあげる ✨</div>
+          </div>
+        </div>
+        <div class="onee-final-text">${escapeHTML(finalOnee)}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('resultContent').innerHTML = `
+    <div class="card">
+      <div class="card-title">ジャッジの意見 — Phase 1</div>
+      <div class="judge-result-grid">${judgeCards}</div>
+    </div>
+    ${finalHTML}
+    <div class="audit-toggle" id="auditToggle" onclick="toggleAudit()">▶ 交差審査ログを見る（Phase 2）</div>
+    <div class="audit-log" id="auditLogContent" style="display:none">
+      <b style="color:var(--text)">【Phase 2 交差審査ログ】</b><br><br>${auditLines}
+    </div>
+    <div class="text-center" style="padding-bottom:40px">
+      <button class="btn-outline" onclick="resetResult()">もう一度相談する</button>
+    </div>
+  `;
+
+  document.getElementById('resultSection').style.display = 'block';
+  setTimeout(() => document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+
+function toggleAudit() {
+  const log = document.getElementById('auditLogContent');
+  const toggle = document.getElementById('auditToggle');
+  const isOpen = log.style.display !== 'none';
+  log.style.display = isOpen ? 'none' : 'block';
+  toggle.textContent = isOpen ? '▶ 交差審査ログを見る（Phase 2）' : '▼ 交差審査ログを閉じる（Phase 2）';
+}
+
+function resetResult() {
+  document.getElementById('resultSection').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Init ────────────────────────────────────────────────────────
+window.onload = () => {
+  const saved = localStorage.getItem('dj_apikey') || '';
+  if (saved) {
+    document.getElementById('apiKeyInput').value = saved;
+    document.getElementById('apiSavedBadge').style.display = 'inline';
+  }
+  renderJudgePreview();
+};
+</script>
+</body>
+</html>
