@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>料理 ΔJudge — Mock Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf7f9;
+  --surface: #ffffff;
+  --surface2: #fef0f4;
+  --border: #f0d6de;
+  --gold: #d4607a;
+  --gold-light: #e8809a;
+  --gold-dim: #c994a4;
+  --cream: #4a3040;
+  --text: #4a3040;
+  --text-dim: #a08898;
+  --judge-chef: #e07848;
+  --judge-wife: #c860a0;
+  --judge-eater: #48a880;
+  --mock-color: #2a9c6e;
+  --mock-bg: #eaf7f2;
+  --mock-border: #9adfc5;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Noto Sans JP',sans-serif; min-height:100vh; }
+
+/* ── header ── */
+header {
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:14px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.logo { display:flex; align-items:baseline; gap:6px; }
+.logo-delta { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--gold); letter-spacing:2px; }
+.logo-title { font-family:'Noto Serif JP',sans-serif; font-size:16px; font-weight:700; color:var(--cream); }
+.header-right { display:flex; gap:10px; align-items:center; }
+
+/* ── MOCK MODE BANNER ── */
+.mock-banner {
+  background:var(--mock-bg);
+  border-bottom:2px solid var(--mock-color);
+  padding:10px 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  font-size:13px;
+}
+.mock-banner-left { display:flex; align-items:center; gap:10px; }
+.mock-indicator {
+  background:var(--mock-color);
+  color:#fff;
+  font-weight:700; font-size:11px;
+  padding:3px 9px; border-radius:4px;
+  letter-spacing:1px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+.mock-desc { color:#6de0a4; }
+.mock-toggle-wrap { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); }
+.mock-switch {
+  position:relative; width:44px; height:24px;
+  background:var(--mock-color); border-radius:12px; cursor:pointer;
+  transition:background .2s;
+}
+.mock-switch.off { background:#333; }
+.mock-switch::after {
+  content:''; position:absolute;
+  top:3px; left:3px; width:18px; height:18px;
+  background:#fff; border-radius:50%;
+  transition:transform .2s;
+}
+.mock-switch.off::after { transform:none; }
+.mock-switch:not(.off)::after { transform:translateX(20px); }
+
+/* ── tabs ── */
+.tabs { display:flex; border-bottom:1px solid var(--border); background:#fff; }
+.tab { flex:1; padding:12px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:500; transition:.15s; border-bottom:2px solid transparent; }
+.tab.on { color:var(--gold); border-bottom-color:var(--gold); }
+.tab:hover:not(.on) { color:var(--text); }
+
+/* ── main layout ── */
+.main { max-width:700px; margin:0 auto; padding:20px 16px 60px; }
+
+/* ── card ── */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:14px; }
+.card-title { font-size:12px; font-weight:700; color:var(--gold); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px; }
+
+/* ── ingredients ── */
+.ing-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; min-height:32px; }
+.ing-tag { background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:5px 12px; font-size:13px; display:flex; align-items:center; gap:6px; }
+.ing-tag button { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:15px; line-height:1; }
+.ing-tag button:hover { color:#e05555; }
+.ing-input-row { display:flex; gap:8px; }
+.ing-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 14px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:14px; }
+.ing-input:focus { outline:none; border-color:var(--gold-dim); }
+.ing-add { background:var(--gold-dim); border:none; border-radius:8px; padding:9px 16px; color:var(--cream); cursor:pointer; font-size:18px; font-weight:bold; }
+.ing-add:hover { background:var(--gold); color:#fff; }
+.quick-btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.quick-btn { background:none; border:1px solid var(--border); border-radius:6px; padding:5px 11px; color:var(--text-dim); font-size:12px; cursor:pointer; font-family:'Noto Sans JP',sans-serif; }
+.quick-btn:hover { border-color:var(--gold-dim); color:var(--text); }
+
+/* ── eater select ── */
+.eater-list { display:flex; flex-direction:column; gap:8px; }
+.eater-row { display:flex; align-items:center; gap:10px; background:var(--surface2); border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; transition:.15s; }
+.eater-row:hover { border-color:var(--gold-dim); }
+.eater-row input { accent-color:var(--gold); width:16px; height:16px; }
+.eater-icon { font-size:20px; }
+.eater-info { flex:1; }
+.eater-name { font-size:14px; font-weight:500; }
+.eater-detail { font-size:12px; color:var(--text-dim); margin-top:2px; }
+
+/* ── conditions ── */
+.cond-row { display:flex; gap:10px; flex-wrap:wrap; }
+.cond-select { flex:1; min-width:140px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:13px; }
+.cond-note { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:13px; resize:none; height:56px; margin-top:8px; }
+.cond-select:focus, .cond-note:focus { outline:none; border-color:var(--gold-dim); }
+
+/* ── run button ── */
+.btn-run {
+  width:100%; padding:16px; border:none; border-radius:10px; cursor:pointer;
+  font-family:'Noto Serif JP',sans-serif; font-size:16px; font-weight:700;
+  background:linear-gradient(135deg, #b8860b, var(--gold), #b8860b);
+  color:#fff; letter-spacing:1px;
+  transition:.2s; margin-top:8px;
+}
+.btn-run:hover { filter:brightness(1.1); transform:translateY(-1px); }
+.btn-run.mock-mode {
+  background:linear-gradient(135deg, #1a5c35, var(--mock-color), #1a5c35);
+  color:#fff;
+}
+
+/* ── progress ── */
+.progress-wrap { margin:16px 0; display:none; }
+.progress-bar { height:4px; background:var(--surface2); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--gold); border-radius:2px; transition:width .4s; width:0%; }
+.progress-fill.mock { background:var(--mock-color); }
+.progress-steps { display:flex; gap:6px; margin-top:10px; }
+.pstep { flex:1; background:var(--surface2); border-radius:6px; padding:7px 6px; text-align:center; font-size:11px; color:var(--text-dim); transition:.3s; }
+.pstep.active { background:var(--gold-dim); color:var(--gold-light); }
+.pstep.done { background:#e8f7ee; color:#2a7a50; }
+.pstep.mock-active { background:var(--mock-bg); color:var(--mock-color); }
+.pstep.mock-done { background:#d8f2ea; color:var(--mock-color); }
+.progress-msg { font-size:12px; color:var(--text-dim); text-align:center; margin-top:8px; }
+
+/* ── overlay ── */
+.overlay { display:none; position:fixed; inset:0; background:rgba(253,247,249,.92); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+.overlay.show { display:flex; }
+.overlay-title { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--gold); letter-spacing:4px; animation:flicker 1.2s infinite; }
+.overlay-title.mock { color:var(--mock-color); animation:none; }
+@keyframes flicker { 0%,100%{opacity:1} 50%{opacity:.6} }
+.overlay-sub { font-size:13px; color:var(--text-dim); }
+.spinner { width:40px; height:40px; border:2px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:spin 1s linear infinite; }
+.spinner.mock { border-top-color:var(--mock-color); }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── result ── */
+#resultSection { display:none; }
+.verdict-card {
+  background:linear-gradient(135deg, #fef0f4, #fff5f8);
+  border:1px solid var(--gold-dim);
+  border-radius:12px; padding:22px; margin-bottom:16px; text-align:center;
+}
+.verdict-label { font-size:11px; letter-spacing:3px; color:var(--gold-dim); font-weight:700; margin-bottom:8px; }
+.verdict-title { font-family:'Noto Serif JP',sans-serif; font-size:22px; font-weight:900; color:var(--gold-light); margin-bottom:12px; }
+.verdict-reason { font-size:13px; color:var(--text-dim); line-height:1.8; }
+.dishes-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+@media(max-width:520px){ .dishes-grid{grid-template-columns:1fr;} }
+.dish-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.dish-rank { background:var(--gold-dim); color:var(--gold-light); font-size:11px; font-weight:700; letter-spacing:2px; padding:6px 14px; }
+.dish-rank.rank2 { background:#f5e8ec; }
+.dish-body { padding:14px; }
+.dish-name { font-family:'Noto Serif JP',sans-serif; font-size:17px; font-weight:700; margin-bottom:10px; }
+.score-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.score-label { font-size:11px; width:60px; flex-shrink:0; }
+.score-bar { flex:1; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.score-fill { height:100%; border-radius:3px; transition:width .8s; }
+.score-fill.chef { background:var(--judge-chef); }
+.score-fill.wife { background:var(--judge-wife); }
+.score-fill.eater { background:var(--judge-eater); }
+.score-num { font-size:11px; color:var(--text-dim); width:28px; text-align:right; }
+.dish-recipe-btn { width:100%; background:none; border:1px solid var(--border); border-radius:6px; padding:8px; color:var(--text-dim); font-size:12px; cursor:pointer; font-family:'Noto Sans JP',sans-serif; margin-top:10px; transition:.15s; }
+.dish-recipe-btn:hover { border-color:var(--gold-dim); color:var(--text); }
+.recipe-content { display:none; margin-top:10px; font-size:12px; color:var(--text-dim); line-height:1.8; border-top:1px solid var(--border); padding-top:10px; }
+.recipe-content.show { display:block; }
+.recipe-content h4 { color:var(--text); font-size:13px; margin-bottom:6px; margin-top:10px; }
+.recipe-content ul { padding-left:16px; }
+.recipe-content ol { padding-left:16px; }
+.cookpad-link { display:inline-flex; align-items:center; gap:4px; margin-top:8px; color:var(--gold); font-size:12px; text-decoration:none; }
+.cookpad-link:hover { text-decoration:underline; }
+.comment-card { display:flex; gap:12px; background:var(--surface2); border-radius:8px; padding:12px; margin-bottom:8px; }
+.comment-icon { font-size:22px; flex-shrink:0; }
+.comment-judge { font-size:11px; font-weight:700; letter-spacing:1px; margin-bottom:4px; }
+.comment-chef { color:var(--judge-chef); }
+.comment-wife { color:var(--judge-wife); }
+.comment-eater { color:var(--judge-eater); }
+.comment-text { font-size:13px; color:var(--text-dim); line-height:1.7; }
+.result-actions { display:flex; gap:10px; margin-top:16px; }
+.btn-outline { flex:1; padding:12px; background:none; border:1px solid var(--border); border-radius:8px; color:var(--text); cursor:pointer; font-family:'Noto Sans JP',sans-serif; font-size:14px; }
+.btn-outline:hover { border-color:var(--gold-dim); }
+.btn-primary { flex:1; padding:12px; background:var(--gold-dim); border:none; border-radius:8px; color:var(--gold-light); cursor:pointer; font-family:'Noto Sans JP',sans-serif; font-size:14px; font-weight:700; }
+.btn-primary:hover { background:var(--gold); color:#fff; }
+
+/* ── mock badge on result ── */
+.mock-result-badge {
+  background:var(--mock-bg); border:1px solid var(--mock-border); border-radius:8px;
+  padding:10px 14px; margin-bottom:14px; font-size:12px; color:#6de0a4;
+  display:flex; align-items:center; gap:8px;
+}
+.mock-result-badge strong { color:var(--mock-color); }
+
+/* ── settings ── */
+.setting-row { margin-bottom:16px; }
+.setting-label { font-size:12px; color:var(--text-dim); margin-bottom:6px; display:block; }
+.setting-input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 14px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:14px; }
+.setting-input:focus { outline:none; border-color:var(--gold-dim); }
+.btn-save { background:var(--gold-dim); border:none; border-radius:8px; padding:10px 22px; color:var(--gold-light); cursor:pointer; font-family:'Noto Sans JP',sans-serif; font-weight:700; font-size:14px; }
+.btn-save:hover { background:var(--gold); color:#fff; }
+.eater-edit-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px; }
+.eater-edit-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.eater-edit-name { font-weight:700; font-size:14px; }
+.btn-del { background:none; border:1px solid #f0c0c8; border-radius:6px; padding:4px 10px; color:#c04060; cursor:pointer; font-size:12px; }
+.btn-del:hover { background:#fde8ec; }
+.eater-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.eater-field { display:flex; flex-direction:column; gap:4px; }
+.eater-field label { font-size:11px; color:var(--text-dim); }
+.eater-field input, .eater-field select { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:7px 10px; color:var(--text); font-family:'Noto Sans JP',sans-serif; font-size:13px; }
+.eater-field input:focus, .eater-field select:focus { outline:none; border-color:var(--gold-dim); }
+.btn-add-eater { background:none; border:1px dashed var(--border); border-radius:10px; padding:12px; width:100%; color:var(--text-dim); cursor:pointer; font-size:13px; font-family:'Noto Sans JP',sans-serif; margin-top:4px; }
+.btn-add-eater:hover { border-color:var(--gold-dim); color:var(--text); }
+
+/* ── mock settings panel ── */
+.mock-settings {
+  background:var(--mock-bg); border:1px solid var(--mock-border); border-radius:10px;
+  padding:16px; margin-top:20px;
+}
+.mock-settings-title { font-size:13px; font-weight:700; color:var(--mock-color); margin-bottom:12px; letter-spacing:1px; }
+.mock-delay-row { display:flex; align-items:center; gap:10px; }
+.mock-delay-row label { font-size:12px; color:#6de0a4; min-width:100px; }
+.mock-delay-row input[type=range] { flex:1; accent-color:var(--mock-color); }
+.mock-delay-val { font-size:12px; color:var(--mock-color); min-width:36px; }
+
+/* ── panel ── */
+.pnl { display:none; }
+.pnl.on { display:block; }
+
+/* ── no eater msg ── */
+.no-eater { color:var(--text-dim); font-size:13px; font-style:italic; padding:8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-delta">Δ JUDGE</span>
+    <span class="logo-title">料理</span>
+  </div>
+  <div class="header-right">
+    <span id="apiStatus" style="font-size:12px;color:var(--text-dim)">APIキー未設定</span>
+  </div>
+</header>
+
+<!-- MOCK BANNER -->
+<div class="mock-banner" id="mockBanner">
+  <div class="mock-banner-left">
+    <span class="mock-indicator" id="mockBadge">MOCK ON</span>
+    <span class="mock-desc">モックモード：APIを使わずUIを確認できます</span>
+  </div>
+  <div class="mock-toggle-wrap">
+    <span>モック</span>
+    <div class="mock-switch" id="mockSwitch" onclick="toggleMock()"></div>
+    <span id="mockSwitchLabel" style="color:var(--mock-color)">ON</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('judge')">審査</button>
+  <button class="tab" onclick="sw('settings')">設定</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-title" id="overlayTitle">ΔJudge 審査中</div>
+  <div class="spinner" id="overlaySpinner"></div>
+  <div class="overlay-sub" id="overlaySub">3人のジャッジが審議しています…</div>
+</div>
+
+<!-- ===== 審査タブ ===== -->
+<div class="pnl on" id="p-judge">
+  <div class="main">
+
+    <!-- 食材 -->
+    <div class="card">
+      <div class="card-title">食材を入力</div>
+      <div class="ing-tags" id="ingTags"></div>
+      <div class="ing-input-row">
+        <input class="ing-input" id="ingInput" type="text" placeholder="食材を入力してEnter" onkeydown="ingKeydown(event)">
+        <button class="ing-add" onclick="addIng()">＋</button>
+      </div>
+      <div class="quick-btns">
+        <span style="font-size:11px;color:var(--text-dim);align-self:center;">クイック追加：</span>
+        <button class="quick-btn" onclick="addSet(['鶏もも肉','玉ねぎ','にんじん','カレールー','じゃがいも'])">🍛 カレー</button>
+        <button class="quick-btn" onclick="addSet(['豚肉','キャベツ','もやし','醤油','ごま油'])">🥘 炒め物</button>
+        <button class="quick-btn" onclick="addSet(['鮭','大根','豆腐','みそ','だし'])">🍜 和食</button>
+        <button class="quick-btn" onclick="addSet(['パスタ','トマト缶','にんにく','オリーブオイル','ベーコン'])">🍝 パスタ</button>
+      </div>
+    </div>
+
+    <!-- 食べる人 -->
+    <div class="card">
+      <div class="card-title">今日食べる人</div>
+      <div id="eaterList" class="eater-list"></div>
+    </div>
+
+    <!-- 条件 -->
+    <div class="card">
+      <div class="card-title">条件（任意）</div>
+      <div class="cond-row">
+        <select class="cond-select" id="condTime">
+          <option value="">調理時間 — こだわらない</option>
+          <option value="15分以内">15分以内</option>
+          <option value="30分以内">30分以内</option>
+          <option value="1時間以内">1時間以内</option>
+        </select>
+        <select class="cond-select" id="condGenre">
+          <option value="">ジャンル — こだわらない</option>
+          <option value="和食">和食</option>
+          <option value="洋食">洋食</option>
+          <option value="中華">中華</option>
+          <option value="イタリアン">イタリアン</option>
+          <option value="韓国料理">韓国料理</option>
+        </select>
+      </div>
+      <textarea class="cond-note" id="condNote" placeholder="ひとことメモ（例：ダイエット中、お腹がすいている、子供向けに辛くなく）"></textarea>
+    </div>
+
+    <button class="btn-run" id="runBtn" onclick="run()">
+      Δ Judge 開始 — 3人のジャッジが審議する
+    </button>
+
+    <!-- progress -->
+    <div class="progress-wrap" id="progWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-steps">
+        <div class="pstep" id="ps0">① 提案</div>
+        <div class="pstep" id="ps1">② クロス審査</div>
+        <div class="pstep" id="ps2">③ 統合判定</div>
+      </div>
+      <div class="progress-msg" id="progMsg">準備中…</div>
+    </div>
+
+    <!-- result -->
+    <div id="resultSection">
+      <div class="mock-result-badge" id="mockResultBadge" style="display:none">
+        <strong>MOCK</strong> これはモックデータです。実際のAI判定ではありません。APIキーを設定してモックをOFFにするとリアルAIが起動します。
+      </div>
+      <div id="resultContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 設定タブ ===== -->
+<div class="pnl" id="p-settings">
+  <div class="main">
+
+    <div class="card">
+      <div class="card-title">Gemini API Key</div>
+      <div class="setting-row">
+        <label class="setting-label">APIキー（Google AI Studio から取得）</label>
+        <input class="setting-input" type="password" id="apiKeyInput" placeholder="AIzaSy...">
+      </div>
+      <button class="btn-save" onclick="saveApiKey()">保存する</button>
+      <p style="font-size:11px;color:var(--text-dim);margin-top:10px;">
+        ※ キーはブラウザのlocalStorageにのみ保存されます。サーバーには送信されません。<br>
+        モックモードON時はAPIキー不要でUIを確認できます。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">食べる人プロフィール（最大3人）</div>
+      <div id="eatersEditor"></div>
+      <button class="btn-add-eater" onclick="addEaterSlot()" id="addEaterBtn">＋ 食べる人を追加</button>
+    </div>
+
+    <!-- モック設定 -->
+    <div class="mock-settings">
+      <div class="mock-settings-title">🧪 モック設定</div>
+      <div class="mock-delay-row">
+        <label>ステップ待機時間</label>
+        <input type="range" min="0" max="3000" step="200" value="800" id="mockDelay" oninput="document.getElementById('mockDelayVal').textContent=this.value+'ms'">
+        <span class="mock-delay-val" id="mockDelayVal">800ms</span>
+      </div>
+      <p style="font-size:11px;color:var(--mock-color);opacity:.8;margin-top:10px;">
+        0msにするとUI確認が最速になります。本番動作に近い体験には800ms〜2000ms推奨。
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────
+let ingredients = [];
+let mockMode = true;
+
+const EATER_ICONS = ['👨','👩','👦','👧','🧓'];
+
+function getMockDelay(){ return parseInt(document.getElementById('mockDelay').value)||800; }
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+window.onload = () => {
+  renderIngTags();
+  renderEaterList();
+  renderEatersEditor();
+  loadApiKey();
+  updateMockUI();
+};
+
+// ──────────────────────────────────────────
+// TABS
+// ──────────────────────────────────────────
+function sw(tab) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('on', ['judge','settings'][i]===tab);
+  });
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+tab).classList.add('on');
+  if(tab==='settings') renderEatersEditor();
+}
+
+// ──────────────────────────────────────────
+// MOCK TOGGLE
+// ──────────────────────────────────────────
+function toggleMock(){
+  mockMode = !mockMode;
+  updateMockUI();
+}
+function updateMockUI(){
+  const sw = document.getElementById('mockSwitch');
+  const lbl = document.getElementById('mockSwitchLabel');
+  const badge = document.getElementById('mockBadge');
+  const btn = document.getElementById('runBtn');
+  sw.classList.toggle('off', !mockMode);
+  lbl.textContent = mockMode ? 'ON' : 'OFF';
+  lbl.style.color = mockMode ? 'var(--mock-color)' : 'var(--text-dim)';
+  badge.textContent = mockMode ? 'MOCK ON' : 'MOCK OFF';
+  badge.style.background = mockMode ? 'var(--mock-color)' : '#444';
+  btn.className = mockMode ? 'btn-run mock-mode' : 'btn-run';
+  btn.textContent = mockMode
+    ? '🧪 MOCK — ΔJudge 開始（APIなし）'
+    : 'Δ Judge 開始 — 3人のジャッジが審議する';
+}
+
+// ──────────────────────────────────────────
+// INGREDIENTS
+// ──────────────────────────────────────────
+function renderIngTags(){
+  const el = document.getElementById('ingTags');
+  el.innerHTML = ingredients.map((ing,i)=>`
+    <span class="ing-tag">${ing}<button onclick="removeIng(${i})">×</button></span>
+  `).join('') || '<span style="font-size:13px;color:var(--text-dim);align-self:center;">食材を追加してください</span>';
+}
+function addIng(){
+  const inp = document.getElementById('ingInput');
+  const v = inp.value.trim();
+  if(v && !ingredients.includes(v)){ ingredients.push(v); renderIngTags(); }
+  inp.value=''; inp.focus();
+}
+function removeIng(i){ ingredients.splice(i,1); renderIngTags(); }
+function ingKeydown(e){ if(e.key==='Enter'){ e.preventDefault(); addIng(); } }
+function addSet(arr){ arr.forEach(v=>{ if(!ingredients.includes(v)) ingredients.push(v); }); renderIngTags(); }
+
+// ──────────────────────────────────────────
+// EATERS
+// ──────────────────────────────────────────
+function getEaters(){ return JSON.parse(localStorage.getItem('dj_eaters')||'[]'); }
+function saveEaters(arr){ localStorage.setItem('dj_eaters',JSON.stringify(arr)); }
+
+function renderEaterList(){
+  const eaters = getEaters();
+  const el = document.getElementById('eaterList');
+  if(!eaters.length){
+    el.innerHTML = '<div class="no-eater">設定タブから食べる人を登録してください</div>';
+    return;
+  }
+  el.innerHTML = eaters.map((e,i)=>`
+    <label class="eater-row">
+      <input type="checkbox" name="eater" value="${i}" checked>
+      <span class="eater-icon">${EATER_ICONS[i]||'🍽️'}</span>
+      <span class="eater-info">
+        <span class="eater-name">${e.name||'名前未設定'}</span>
+        <span class="eater-detail">${e.gender||''} ${e.age||''} / 好き：${e.likes||'-'} / 嫌い：${e.dislikes||'-'}</span>
+      </span>
+    </label>
+  `).join('');
+}
+
+function renderEatersEditor(){
+  const eaters = getEaters();
+  const el = document.getElementById('eatersEditor');
+  el.innerHTML = eaters.map((e,i)=>`
+    <div class="eater-edit-card" id="ec${i}">
+      <div class="eater-edit-header">
+        <span class="eater-edit-name">${EATER_ICONS[i]||'🍽️'} ${e.name||'名前未設定'}</span>
+        <button class="btn-del" onclick="delEater(${i})">削除</button>
+      </div>
+      <div class="eater-grid">
+        <div class="eater-field"><label>名前</label><input value="${e.name||''}" oninput="updateEater(${i},'name',this.value)" placeholder="例：パパ"></div>
+        <div class="eater-field"><label>性別</label>
+          <select onchange="updateEater(${i},'gender',this.value)">
+            <option ${!e.gender?'selected':''}>未指定</option>
+            <option ${e.gender==='男性'?'selected':''}>男性</option>
+            <option ${e.gender==='女性'?'selected':''}>女性</option>
+          </select>
+        </div>
+        <div class="eater-field"><label>年代</label>
+          <select onchange="updateEater(${i},'age',this.value)">
+            ${['未指定','10代','20代','30代','40代','50代','60代以上'].map(a=>`<option ${e.age===a?'selected':''}>${a}</option>`).join('')}
+          </select>
+        </div>
+        <div class="eater-field"><label>好きな食べ物</label><input value="${e.likes||''}" oninput="updateEater(${i},'likes',this.value)" placeholder="例：揚げ物、甘いもの"></div>
+        <div class="eater-field" style="grid-column:1/-1"><label>嫌いな食べ物</label><input value="${e.dislikes||''}" oninput="updateEater(${i},'dislikes',this.value)" placeholder="例：セロリ、パクチー"></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('addEaterBtn').style.display = eaters.length>=3 ? 'none' : 'block';
+}
+
+function updateEater(i,key,val){
+  const arr = getEaters(); arr[i][key]=val; saveEaters(arr);
+  if(key==='name') renderEatersEditor();
+}
+function delEater(i){ const arr=getEaters(); arr.splice(i,1); saveEaters(arr); renderEatersEditor(); renderEaterList(); }
+function addEaterSlot(){
+  const arr=getEaters();
+  if(arr.length>=3) return;
+  arr.push({name:'',gender:'',age:'',likes:'',dislikes:''});
+  saveEaters(arr); renderEatersEditor(); renderEaterList();
+}
+
+// ──────────────────────────────────────────
+// API KEY
+// ──────────────────────────────────────────
+function loadApiKey(){
+  const k = localStorage.getItem('dj_gemini_key')||'';
+  document.getElementById('apiKeyInput').value = k;
+  document.getElementById('apiStatus').textContent = k ? '✓ APIキー設定済' : 'APIキー未設定';
+  document.getElementById('apiStatus').style.color = k ? '#7de09a' : 'var(--text-dim)';
+}
+function saveApiKey(){
+  const k = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('dj_gemini_key', k);
+  loadApiKey();
+  alert(k ? 'APIキーを保存しました' : 'APIキーを削除しました');
+}
+
+// ──────────────────────────────────────────
+// MOCK DATA
+// ──────────────────────────────────────────
+function buildMockResult(ingList, selectedEaters){
+  const dishes = [
+    {
+      name: `${ingList[0]||'鶏肉'}の旨味炒め`,
+      chef_score:88, wife_score:91, eater_score:85,
+      chef_comment:'食材の火入れタイミングが絶妙で、旨味を最大限に引き出せる構成です。プロの現場でも通用するバランスです。',
+      wife_comment:'家にある調味料だけで作れて手間も少ない。子供も喜ぶ味付けで、毎日でも作りたいメニューですね。',
+      eater_comment:'ご飯がすすむ！見た目も彩り豊かで食欲をそそります。お腹いっぱい食べられそうです。',
+      ingredients:['材料A：適量','材料B：少々','塩コショウ：少々'],
+      steps:['食材を適当な大きさに切る','フライパンを中火で熱する','材料を順番に炒め合わせ、調味料で味を整える','器に盛り付けて完成'],
+      cookpad: `https://cookpad.com/search/${encodeURIComponent(ingList[0]||'鶏肉')}`
+    },
+    {
+      name: `${ingList[1]||ingList[0]||'野菜'}たっぷり汁物`,
+      chef_score:79, wife_score:94, eater_score:80,
+      chef_comment:'出汁の引き方次第でグレードが上がる一品。素材の甘みを活かした丁寧な仕事が光ります。',
+      wife_comment:'野菜がたくさん摂れて栄養バランスが最高。寒い日はこれで体が温まります。作り置きもできて便利！',
+      eater_comment:'やさしい味で食べやすい。疲れた日でもするっと食べられる安心感があります。',
+      ingredients:['食材：適量','だし：600ml','みそまたは醤油：大さじ2'],
+      steps:['食材を食べやすい大きさに切る','鍋にだしを入れて中火にかける','食材を入れて火が通るまで煮る','調味料で味を整えて完成'],
+      cookpad: `https://cookpad.com/search/${encodeURIComponent((ingList[1]||ingList[0]||'野菜')+'汁物')}`
+    }
+  ];
+  return {
+    verdict: `入力された食材【${ingList.slice(0,4).join('・')}】を最大限に活かした構成で、3人のジャッジが審議した結果、この2品が本日の最良メニューとして選ばれました。栄養バランスと調理のしやすさを両立しています。`,
+    dishes
+  };
+}
+
+// ──────────────────────────────────────────
+// PROGRESS HELPERS
+// ──────────────────────────────────────────
+function setStep(idx, state){
+  // state: 'active' | 'done' | 'mock-active' | 'mock-done'
+  const el = document.getElementById('ps'+idx);
+  if(!el) return;
+  el.className = 'pstep ' + state;
+}
+function setProgress(pct, isMock){
+  const fill = document.getElementById('progFill');
+  fill.style.width = pct+'%';
+  fill.className = 'progress-fill' + (isMock?' mock':'');
+}
+function setMsg(msg){ document.getElementById('progMsg').textContent = msg; }
+
+async function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ──────────────────────────────────────────
+// MAIN RUN
+// ──────────────────────────────────────────
+async function run(){
+  if(!ingredients.length){ alert('食材を1つ以上入力してください'); return; }
+
+  const eaters = getEaters();
+  const checked = [...document.querySelectorAll('input[name=eater]:checked')].map(e=>eaters[e.value]).filter(Boolean);
+
+  document.getElementById('resultSection').style.display='none';
+  document.getElementById('progWrap').style.display='block';
+  setProgress(0, mockMode);
+  ['ps0','ps1','ps2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.className='pstep'; });
+
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlaySpinner = document.getElementById('overlaySpinner');
+  overlayTitle.textContent = mockMode ? '🧪 MOCK 審査中' : 'ΔJudge 審査中';
+  overlayTitle.className = mockMode ? 'overlay-title mock' : 'overlay-title';
+  overlaySpinner.className = mockMode ? 'spinner mock' : 'spinner';
+  overlay.classList.add('show');
+
+  try {
+    let result;
+    if(mockMode){
+      result = await runMock(ingredients, checked);
+    } else {
+      result = await runReal(ingredients, checked);
+    }
+    overlay.classList.remove('show');
+    showResult(result, mockMode);
+  } catch(e){
+    overlay.classList.remove('show');
+    alert('エラーが発生しました：'+e.message);
+  }
+
+  document.getElementById('progWrap').style.display='none';
+}
+
+// ──────────────────────────────────────────
+// MOCK RUN
+// ──────────────────────────────────────────
+async function runMock(ingList, selectedEaters){
+  const d = getMockDelay();
+
+  setMsg('🧪 [MOCK] 料理人が提案を考えています…');
+  setStep(0,'mock-active'); setProgress(10,true);
+  await delay(d);
+
+  setMsg('🧪 [MOCK] 主婦が意見を出しています…');
+  setProgress(25,true);
+  await delay(d);
+
+  setMsg('🧪 [MOCK] 食べる人の希望を確認中…');
+  setProgress(40,true);
+  await delay(d);
+  setStep(0,'mock-done');
+
+  setMsg('🧪 [MOCK] 3人がクロス審査しています…');
+  setStep(1,'mock-active'); setProgress(60,true);
+  await delay(d);
+  setStep(1,'mock-done');
+
+  setMsg('🧪 [MOCK] 統合判定を生成中…');
+  setStep(2,'mock-active'); setProgress(85,true);
+  await delay(d);
+  setStep(2,'mock-done'); setProgress(100,true);
+  await delay(200);
+
+  return buildMockResult(ingList, selectedEaters);
+}
+
+// ──────────────────────────────────────────
+// REAL GEMINI RUN
+// ──────────────────────────────────────────
+async function runReal(ingList, selectedEaters){
+  const apiKey = localStorage.getItem('dj_gemini_key')||'';
+  if(!apiKey) throw new Error('APIキーが設定されていていません。設定タブから入力してください。');
+
+  const eaterDesc = selectedEaters.length
+    ? selectedEaters.map(e=>`${e.name}（${e.gender} ${e.age}、好き：${e.likes}、嫌い：${e.dislikes}）`).join('、')
+    : '指定なし';
+  const condTime = document.getElementById('condTime').value;
+  const condGenre = document.getElementById('condGenre').value;
+  const condNote = document.getElementById('condNote').value;
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+  async function callGemini(prompt, retries=3){
+    for(let i=0;i<retries;i++){
+      const res = await fetch(endpoint,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+      });
+      const data = await res.json();
+      if(data.error){
+        const msg = data.error.message||'';
+        if((msg.includes('429')||msg.includes('RESOURCE_EXHAUSTED'))&&i<retries-1){
+          await delay(60000); continue;
+        }
+        throw new Error(data.error.message);
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    }
+  }
+
+  // Phase1: 3役が独立提案
+  setMsg('① 料理人が提案を考えています…');
+  setStep(0,'active'); setProgress(10,false);
+  const baseCtx = `食材：${ingList.join('、')}\n食べる人：${eaterDesc}\n調理時間：${condTime||'こだわらない'}\nジャンル：${condGenre||'こだわらない'}\n備考：${condNote||'なし'}`;
+
+  const [chefRaw, wifeRaw] = await Promise.all([
+    callGemini(`あなたはプロの料理人です。以下の食材・条件で作れる料理を2品提案してください。\n${baseCtx}\n料理名と簡単な特徴を日本語で。`),
+    callGemini(`あなたは家族思いの主婦です。以下の食材・条件で家族が喜ぶ料理を2品提案してください。\n${baseCtx}\n料理名と簡単な特徴を日本語で。`)
+  ]);
+  await delay(4000);
+
+  setMsg('① 食べる人の希望を確認中…');
+  setProgress(30,false);
+  const eaterRaw = await callGemini(`あなたは食べる人の代表です。以下の条件で今日食べたい料理を2品選んでください。\n${baseCtx}\n希望する料理名と理由を日本語で。`);
+  await delay(4000);
+  setStep(0,'done');
+
+  // Phase2: 統合判定
+  setMsg('② 3人がクロス審査・統合判定を生成中…');
+  setStep(1,'active'); setProgress(60,false);
+  const integratePrompt = `
+以下の3人の意見を統合して、本日の最良料理2品を決定してください。
+
+料理人の提案：${chefRaw}
+主婦の提案：${wifeRaw}
+食べる人の希望：${eaterRaw}
+
+食材：${ingList.join('、')}
+食べる人：${eaterDesc}
+
+以下のJSON形式のみで回答してください（マークダウン不要）：
+{
+  "verdict": "総合判定の理由（2〜3文）",
+  "dishes": [
+    {
+      "name": "料理名",
+      "chef_score": 85,
+      "wife_score": 90,
+      "eater_score": 80,
+      "chef_comment": "料理人のコメント",
+      "wife_comment": "主婦のコメント",
+      "eater_comment": "食べる人のコメント",
+      "ingredients": ["材料1：量","材料2：量"],
+      "steps": ["手順1","手順2","手順3"]
+    },
+    { "name": "料理名2", ... }
+  ]
+}`;
+
+  setStep(1,'done'); setProgress(80,false);
+  setMsg('③ 最終レシピを生成中…');
+  setStep(2,'active');
+  await delay(4000);
+  const raw = await callGemini(integratePrompt);
+  setStep(2,'done'); setProgress(100,false);
+  await delay(200);
+
+  // parse JSON
+  const clean = raw.replace(/```json|```/g,'').trim();
+  const parsed = JSON.parse(clean);
+  // add cookpad links
+  parsed.dishes.forEach(d=>{
+    d.cookpad = `https://cookpad.com/search/${encodeURIComponent(d.name)}`;
+  });
+  return parsed;
+}
+
+// ──────────────────────────────────────────
+// SHOW RESULT
+// ──────────────────────────────────────────
+function showResult(data, isMock){
+  document.getElementById('mockResultBadge').style.display = isMock ? 'flex' : 'none';
+
+  const dishesHTML = data.dishes.map((d,i)=>`
+    <div class="dish-card">
+      <div class="dish-rank ${i===1?'rank2':''}">第${i+1}位</div>
+      <div class="dish-body">
+        <div class="dish-name">${d.name}</div>
+        <div class="score-row"><span class="score-label" style="color:var(--judge-chef);font-size:11px">👨‍🍳 料理人</span><div class="score-bar"><div class="score-fill chef" style="width:${d.chef_score}%"></div></div><span class="score-num">${d.chef_score}</span></div>
+        <div class="score-row"><span class="score-label" style="color:var(--judge-wife);font-size:11px">👩 主婦</span><div class="score-bar"><div class="score-fill wife" style="width:${d.wife_score}%"></div></div><span class="score-num">${d.wife_score}</span></div>
+        <div class="score-row"><span class="score-label" style="color:var(--judge-eater);font-size:11px">🍽 食べる人</span><div class="score-bar"><div class="score-fill eater" style="width:${d.eater_score}%"></div></div><span class="score-num">${d.eater_score}</span></div>
+        <button class="dish-recipe-btn" onclick="toggleRecipe(this)">▼ レシピを見る</button>
+        <div class="recipe-content">
+          <h4>材料</h4><ul>${(d.ingredients||[]).map(i=>`<li>${i}</li>`).join('')}</ul>
+          <h4>作り方</h4><ol>${(d.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol>
+          <a class="cookpad-link" href="${d.cookpad}" target="_blank">📎 クックパッドで検索</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const commentsHTML = data.dishes.map(d=>`
+    <div class="comment-card"><span class="comment-icon">👨‍🍳</span><div><div class="comment-judge comment-chef">料理人 — ${d.name}</div><div class="comment-text">${d.chef_comment}</div></div></div>
+    <div class="comment-card"><span class="comment-icon">👩</span><div><div class="comment-judge comment-wife">主婦 — ${d.name}</div><div class="comment-text">${d.wife_comment}</div></div></div>
+    <div class="comment-card"><span class="comment-icon">🍽️</span><div><div class="comment-judge comment-eater">食べる人 — ${d.name}</div><div class="comment-text">${d.eater_comment}</div></div></div>
+  `).join('');
+
+  document.getElementById('resultContent').innerHTML = `
+    <div class="verdict-card">
+      <div class="verdict-label">Δ JUDGE 総合評決</div>
+      <div class="verdict-title">本日の料理が決定しました</div>
+      <div class="verdict-reason">${data.verdict||''}</div>
+    </div>
+    <div class="dishes-grid">${dishesHTML}</div>
+    <div class="card"><div class="card-title">ジャッジコメント</div><div>${commentsHTML}</div></div>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="resetResult()">もう一度審査する</button>
+      <button class="btn-primary" onclick="window.print()">保存・印刷</button>
+    </div>
+  `;
+
+  document.getElementById('resultSection').style.display='block';
+  setTimeout(()=>document.getElementById('resultSection').scrollIntoView({behavior:'smooth'}),100);
+  // animate score bars
+  setTimeout(()=>{
+    document.querySelectorAll('.score-fill').forEach(el=>{
+      const w = el.style.width; el.style.width='0'; setTimeout(()=>{el.style.width=w;},50);
+    });
+  },200);
+}
+
+function toggleRecipe(btn){
+  const content = btn.nextElementSibling;
+  const isOpen = content.classList.contains('show');
+  content.classList.toggle('show');
+  btn.textContent = isOpen ? '▼ レシピを見る' : '▲ レシピを閉じる';
+}
+
+function resetResult(){
+  document.getElementById('resultSection').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
