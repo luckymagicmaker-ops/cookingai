@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>料理 ΔJudge</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="料理ΔJudge">
+<link rel="apple-touch-icon" href="https://placehold.co/192x192/1a1712/c9a84c?text=ΔJ">
+<style>
+:root {
+  --bg: #fdf7f9;
+  --surface: #ffffff;
+  --surface2: #fef0f4;
+  --border: #f0d6de;
+  --gold: #d4607a;
+  --gold-light: #e8809a;
+  --gold-dim: #c994a4;
+  --red: #e07070;
+  --cream: #4a3040;
+  --text: #4a3040;
+  --text-dim: #a08898;
+  --accent: #d4a5b5;
+  --wife-c: #d4a5b5;
+  --eater-c: #85c2a2;
+  --delta: #d4607a;
+  --judge-chef: #e07848;
+  --judge-wife: #c860a0;
+  --judge-eater: #48a880;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  background: linear-gradient(180deg, #f7c8d4 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.logo-delta {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.logo-sub {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  letter-spacing: 4px;
+}
+
+.header-nav {
+  display: flex;
+  gap: 8px;
+}
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+  letter-spacing: 1px;
+}
+.nav-btn:hover, .nav-btn.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 1rem;
+  color: var(--gold);
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+
+label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+input[type=text], input[type=password], textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .2s;
+}
+input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus {
+  border-color: var(--gold-dim);
+}
+select option { background: var(--surface2); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.form-group { margin-bottom: 16px; }
+
+.btn {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  border: none;
+  color: #0a0806;
+  padding: 12px 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  transition: all .2s;
+}
+.btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn-outline {
+  background: none;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 2px;
+  transition: all .2s;
+}
+.btn-outline:hover { background: rgba(212,96,122,0.07); }
+
+.btn-danger {
+  background: none;
+  border: 1px solid #e0b0b0;
+  color: #c06060;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+}
+.btn-danger:hover { background: rgba(192,57,43,0.1); border-color: var(--red); }
+
+.judge-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.judge-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+}
+.judge-icon { font-size: 2.2rem; margin-bottom: 8px; }
+.judge-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.judge-role {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+.judge-card.chef .judge-name { color: var(--judge-chef); }
+.judge-card.wife .judge-name { color: var(--judge-wife); }
+.judge-card.eater .judge-name { color: var(--judge-eater); }
+
+.eater-edit-list { display: flex; flex-direction: column; gap: 12px; }
+.eater-edit-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+}
+.eater-edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.eater-edit-name {
+  font-weight: 700;
+  color: var(--judge-eater);
+  font-size: 0.9rem;
+}
+
+.add-eater-btn {
+  background: var(--surface2);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  text-align: center;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.add-eater-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+.ingredient-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-height: 40px;
+}
+.ingredient-tag {
+  background: var(--surface2);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ingredient-tag .remove-tag { cursor: pointer; color: var(--text-dim); font-size: 1rem; }
+.ingredient-tag .remove-tag:hover { color: var(--red); }
+
+.ingredient-input-row { display: flex; gap: 10px; }
+.ingredient-input-row input { flex: 1; }
+
+.judging-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(253, 235, 240, 0.96);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  flex-direction: column;
+  gap: 24px;
+}
+.judging-overlay.show { display: flex; }
+
+.judging-stage { text-align: center; }
+.judging-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  color: var(--gold);
+  letter-spacing: 6px;
+  margin-bottom: 8px;
+}
+.judging-sub { font-size: 0.85rem; color: #a08898; letter-spacing: 3px; }
+
+.judge-progress { display: flex; gap: 32px; align-items: center; }
+.judge-prog-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.judge-prog-icon { font-size: 2rem; }
+.judge-prog-name { font-size: 0.75rem; letter-spacing: 2px; }
+.judge-prog-status {
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.judge-prog-status.thinking { border-color: var(--gold-dim); color: var(--gold); animation: pulse 1.5s infinite; }
+.judge-prog-status.done { border-color: #48a880; color: #48a880; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.judging-dots { display: flex; gap: 8px; }
+.dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; animation: dotPulse 1.4s infinite; }
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+@keyframes dotPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+#resultSection { animation: fadeIn .6s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.result-verdict {
+  background: linear-gradient(135deg, #fce8ef, #fdf0f5);
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  padding: 28px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.verdict-label { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 4px; margin-bottom: 12px; }
+.verdict-title { font-family: 'Noto Serif JP', serif; font-size: 1.8rem; color: #c04060; font-weight: 900; margin-bottom: 8px; }
+.verdict-reason { font-size: 0.85rem; color: var(--text-dim); line-height: 1.8; max-width: 600px; margin: 0 auto; }
+
+.dishes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+@media (max-width: 600px) { .dishes-grid { grid-template-columns: 1fr; } }
+
+.dish-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.dish-rank { background: linear-gradient(90deg, #e8a0b4, #d4607a); color: #ffffff; font-family: 'Bebas Neue', sans-serif; font-size: 0.85rem; letter-spacing: 3px; padding: 6px 16px; }
+.dish-body { padding: 20px; }
+.dish-name { font-family: 'Noto Serif JP', serif; font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.dish-desc { font-size: 0.8rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 16px; }
+
+.judge-scores { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.judge-score-row { display: flex; align-items: center; gap: 10px; }
+.score-label { font-size: 0.72rem; width: 60px; letter-spacing: 1px; }
+.score-bar-wrap { flex: 1; background: var(--surface2); border-radius: 3px; height: 6px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.score-num { font-size: 0.78rem; width: 30px; text-align: right; }
+
+.chef-score .score-bar { background: var(--judge-chef); }
+.chef-score .score-label { color: var(--judge-chef); }
+.wife-score .score-bar { background: var(--judge-wife); }
+.wife-score .score-label { color: var(--judge-wife); }
+.eater-score .score-bar { background: var(--judge-eater); }
+.eater-score .score-label { color: var(--judge-eater); }
+
+.recipe-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text);
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  transition: border-color .2s;
+  width: 100%;
+}
+.recipe-toggle:hover { border-color: var(--gold-dim); }
+.recipe-toggle .arrow { transition: transform .3s; }
+.recipe-toggle.open .arrow { transform: rotate(180deg); }
+
+.recipe-content { display: none; background: var(--surface2); border: 1px solid var(--border); border-top: none; border-radius: 0 0 4px 4px; padding: 16px; }
+.recipe-content.show { display: block; }
+
+.recipe-section-title { font-size: 0.72rem; color: var(--gold-dim); letter-spacing: 3px; margin-bottom: 8px; text-transform: uppercase; }
+.recipe-ingredients { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.recipe-ing-tag { background: rgba(212,96,122,0.07); border: 1px solid var(--gold-dim); color: var(--gold); padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; }
+.recipe-steps { counter-reset: step; list-style: none; }
+.recipe-steps li { counter-increment: step; display: flex; gap: 12px; margin-bottom: 8px; font-size: 0.8rem; line-height: 1.6; color: var(--text-dim); }
+.recipe-steps li::before { content: counter(step); background: var(--gold-dim); color: #ffffff; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+.judge-comments { margin-bottom: 24px; }
+.comment-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 12px; display: flex; gap: 14px; }
+.comment-icon { font-size: 1.6rem; flex-shrink: 0; }
+.comment-judge { font-size: 0.72rem; letter-spacing: 2px; margin-bottom: 6px; font-weight: 700; }
+.comment-text { font-size: 0.85rem; line-height: 1.8; color: var(--text-dim); }
+.comment-card.chef { border-left: 3px solid var(--judge-chef); }
+.comment-card.chef .comment-judge { color: var(--judge-chef); }
+.comment-card.wife { border-left: 3px solid var(--judge-wife); }
+.comment-card.wife .comment-judge { color: var(--judge-wife); }
+.comment-card.eater { border-left: 3px solid var(--judge-eater); }
+.comment-card.eater .comment-judge { color: var(--judge-eater); }
+
+.result-actions { display: flex; gap: 12px; justify-content: center; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 300; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; width: 90%; max-width: 480px; }
+.modal-title { font-family: 'Noto Serif JP', serif; color: var(--gold); font-size: 1rem; letter-spacing: 3px; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+.api-key-area { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+.api-key-area input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 0; font-size: 0.85rem; }
+.api-key-area input:focus { border-bottom-color: var(--gold-dim); }
+.api-key-label { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 2px; white-space: nowrap; }
+.api-saved-badge { font-size: 0.70rem; color: #7ab87a; letter-spacing: 1px; display: none; }
+
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 24px 0; }
+.text-center { text-align: center; }
+.empty-state { text-align: center; padding: 32px; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-delta">Δ JUDGE</span>
+    <span class="logo-sub">料理版</span>
+  </div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="showSection('judgeSection', this)">審査</button>
+    <button class="nav-btn" onclick="showSection('settingSection', this)">設定</button>
+  </div>
+</header>
+
+<div class="judging-overlay" id="judgingOverlay">
+  <div class="judging-stage">
+    <div class="judging-title">JUDGING</div>
+    <div class="judging-sub" id="judgingSubText">ジャッジが議論中…</div>
+  </div>
+  <div class="judge-progress">
+    <div class="judge-prog-item">
+      <div class="judge-prog-icon">👨‍🍳</div>
+      <div class="judge-prog-name" style="color:var(--judge-chef)">料理人</div>
+      <div class="judge-prog-status" id="statusChef">待機中</div>
+    </div>
+    <div style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:1.5rem">△</div>
+    <div class="judge-prog-item">
+      <div class="judge-prog-icon">👩‍🍳</div>
+      <div class="judge-prog-name" style="color:var(--judge-wife)">主婦</div>
+      <div class="judge-prog-status" id="statusWife">待機中</div>
+    </div>
+    <div style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:1.5rem">△</div>
+    <div class="judge-prog-item">
+      <div class="judge-prog-icon">🍽️</div>
+      <div class="judge-prog-name" style="color:var(--judge-eater)">食べる人</div>
+      <div class="judge-prog-status" id="statusEater">待機中</div>
+    </div>
+  </div>
+  <div class="judging-dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="eaterModal">
+  <div class="modal">
+    <div class="modal-title">食べる人を追加</div>
+    <div class="form-group">
+      <label for="newEaterName">名前（ニックネームOK）</label>
+      <input type="text" id="newEaterName" placeholder="例：パパ、子供">
+    </div>
+    <div class="form-row">
+      <div class="form-col">
+        <label for="newEaterGender">性別</label>
+        <select id="newEaterGender">
+          <option value="男性">男性</option>
+          <option value="女性">女性</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="newEaterAge">年代</label>
+        <select id="newEaterAge">
+          <option value="5〜10歳">5〜10歳</option>
+          <option value="10代">10代</option>
+          <option value="20代">20代</option>
+          <option value="30代">30代</option>
+          <option value="40代">40代</option>
+          <option value="50代">50代</option>
+          <option value="60代以上">60代以上</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="newEaterLike">好きな食べ物（カンマ区切り）</label>
+      <input type="text" id="newEaterLike" placeholder="例：唐揚げ、カレー、ラーメン">
+    </div>
+    <div class="form-group">
+      <label for="newEaterDislike">嫌いな食べ物・アレルギー（カンマ区切り）</label>
+      <input type="text" id="newEaterDislike" placeholder="例：セロリ、ナッツ類">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeModal()">キャンセル</button>
+      <button class="btn" onclick="saveEater()">保存</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<div class="section active" id="judgeSection">
+  <div class="card">
+    <div class="card-title">本日のジャッジ</div>
+    <div class="judge-cards">
+      <div class="judge-card chef">
+        <div class="judge-icon">👨‍🍳</div>
+        <div class="judge-name">料理人</div>
+        <div class="judge-role">技術・バランス・本格度を審査</div>
+      </div>
+      <div class="judge-card wife">
+        <div class="judge-icon">👩‍🍳</div>
+        <div class="judge-name">主婦</div>
+        <div class="judge-role">コスパ・手軽さ・家族受けを審査</div>
+      </div>
+      <div class="judge-card eater">
+        <div class="judge-icon">🍽️</div>
+        <div class="judge-name">食べる人</div>
+        <div class="judge-role">好み・満足度・食べたい度を審査</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">今日の食材</div>
+    <div class="ingredient-tags" id="ingredientTags"></div>
+    <div class="ingredient-input-row">
+      <input type="text" id="ingredientInput" placeholder="食材を入力（例：鶏もも肉）" onkeydown="if(event.key==='Enter')addIngredient()">
+      <button class="btn-outline" onclick="addIngredient()">追加</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-outline" style="font-size:0.75rem;padding:6px 12px" onclick="quickAdd('鶏もも肉,玉ねぎ,にんじん,じゃがいも')">🥔 カレーセット</button>
+      <button class="btn-outline" style="font-size:0.75rem;padding:6px 12px" onclick="quickAdd('豚バラ肉,キャベツ,もやし,にら')">🥬 炒め物セット</button>
+      <button class="btn-outline" style="font-size:0.75rem;padding:6px 12px" onclick="quickAdd('鮭,大根,豆腐,長ねぎ')">🐟 和食セット</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">今日の食べる人</div>
+    <div id="eaterSelectArea">
+      <div class="empty-state">設定タブで「食べる人」を登録してください</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">追加条件（任意）</div>
+    <div class="form-row">
+      <div class="form-col">
+        <label for="cookingTime">料理時間の目安</label>
+        <select id="cookingTime">
+          <option value="">指定なし</option>
+          <option value="15分以内">15分以内</option>
+          <option value="30分以内">30分以内</option>
+          <option value="1時間以内">1時間以内</option>
+          <option value="時間をかけてOK">時間をかけてOK</option>
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="cuisineType">ジャンル</label>
+        <select id="cuisineType">
+          <option value="">おまかせ</option>
+          <option value="和食">和食</option>
+          <option value="洋食">洋食</option>
+          <option value="中華">中華</option>
+          <option value="韓国料理">韓国料理</option>
+          <option value="イタリアン">イタリアン</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="extraNote">その他ひとこと</label>
+      <input type="text" id="extraNote" placeholder="例：ヘルシーに、子供が喜ぶもの、お祝いっぽく…">
+    </div>
+  </div>
+
+  <div class="text-center" style="margin-bottom:40px">
+    <button class="btn" style="font-size:1rem;padding:16px 48px;letter-spacing:4px" onclick="startJudge()">
+      ΔJudge 開始
+    </button>
+  </div>
+
+  <div id="resultSection" class="section" style="display:none">
+    <div class="divider"></div>
+    <div id="resultContent"></div>
+  </div>
+</div>
+
+<div class="section" id="settingSection">
+  <div class="card">
+    <div class="card-title">Gemini API Key</div>
+    <div class="api-key-area">
+      <span class="api-key-label">API KEY</span>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off">
+      <button class="btn-outline" onclick="saveApiKey()">保存</button>
+      <span class="api-saved-badge" id="apiSavedBadge">✓ 保存済み</span>
+    </div>
+    <div style="font-size:0.75rem;color:var(--text-dim);line-height:1.7">
+      Google AI Studio（<a href="https://aistudio.google.com" target="_blank" style="color:var(--gold-dim)">aistudio.google.com</a>）で無料取得できます。<br>
+      キーはブラウザのlocalStorageに保存されます（サーバー送信なし）。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">食べる人のプロフィール</div>
+    <div id="eaterEditList" class="eater-edit-list"></div>
+    <div style="margin-top:14px">
+      <button class="add-eater-btn" id="addEaterBtnSetting" onclick="openModal()">
+        ＋ プロフィールを追加（最大3人）
+      </button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+let ingredients = [];
+let eaterProfiles = JSON.parse(localStorage.getItem('dj_eaters') || '[]');
+let selectedEaterIds = [];
+let apiKey = localStorage.getItem('dj_apikey') || '';
+let editingEaterId = null;
+
+// スキーマ構造化出力に対応したモデル（gemini-2.5-flash）を必ず指定
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+function escapeAttr(value) {
+  return escapeHTML(value).replace(/`/g, '&#96;');
+}
+
+function clampScore(value, fallback = 0) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function normalizeArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string' && value.trim()) return value.split(/[,、\n]/).map(v => v.trim()).filter(Boolean);
+  return [];
+}
+
+window.onload = () => {
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('apiSavedBadge').style.display = 'inline';
+  }
+  renderEaterEditList();
+  renderEaterSelectArea();
+};
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).style.display = '';
+  document.getElementById(id).classList.add('active');
+  if (id === 'resultSection') return;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function saveApiKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('dj_apikey', apiKey);
+  document.getElementById('apiSavedBadge').style.display = 'inline';
+}
+
+function addIngredient() {
+  const inp = document.getElementById('ingredientInput');
+  const val = inp.value.trim();
+  if (!val || ingredients.includes(val)) { inp.value = ''; return; }
+  ingredients.push(val);
+  inp.value = '';
+  renderIngredients();
+}
+
+function removeIngredient(i) { ingredients.splice(i, 1); renderIngredients(); }
+
+function quickAdd(str) {
+  str.split(',').forEach(s => { if (!ingredients.includes(s)) ingredients.push(s); });
+  renderIngredients();
+}
+
+function renderIngredients() {
+  const wrap = document.getElementById('ingredientTags');
+  wrap.innerHTML = ingredients.map((ing, i) => 
+    `<div class="ingredient-tag">${escapeHTML(ing)}<span class="remove-tag" onclick="removeIngredient(${i})">×</span></div>`
+  ).join('');
+}
+
+function openModal(id = null) {
+  editingEaterId = id;
+  if (id) {
+    const p = eaterProfiles.find(e => e.id === id);
+    if (!p) {
+      alert('編集対象のプロフィールが見つかりません。');
+      editingEaterId = null;
+      return;
+    }
+    document.getElementById('newEaterName').value = p.name || '';
+    document.getElementById('newEaterGender').value = p.gender || '男性';
+    document.getElementById('newEaterAge').value = p.age || '30代';
+    document.getElementById('newEaterLike').value = p.likes || '';
+    document.getElementById('newEaterDislike').value = p.dislikes || '';
+  } else {
+    document.getElementById('newEaterName').value = '';
+    document.getElementById('newEaterGender').value = '男性';
+    document.getElementById('newEaterAge').value = '30代';
+    document.getElementById('newEaterLike').value = '';
+    document.getElementById('newEaterDislike').value = '';
+  }
+  document.getElementById('eaterModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('eaterModal').classList.remove('show'); }
+
+function saveEater() {
+  const name = document.getElementById('newEaterName').value.trim();
+  if (!name) { alert('名前を入力してください'); return; }
+  const profile = {
+    id: editingEaterId || Date.now().toString(),
+    name,
+    gender: document.getElementById('newEaterGender').value,
+    age: document.getElementById('newEaterAge').value,
+    likes: document.getElementById('newEaterLike').value.trim(),
+    dislikes: document.getElementById('newEaterDislike').value.trim(),
+  };
+  if (editingEaterId) {
+    const idx = eaterProfiles.findIndex(e => e.id === editingEaterId);
+    if (idx !== -1) eaterProfiles[idx] = profile;
+  } else {
+    if (eaterProfiles.length >= 3) { alert('最大3人まで登録できます'); return; }
+    eaterProfiles.push(profile);
+  }
+  localStorage.setItem('dj_eaters', JSON.stringify(eaterProfiles));
+  closeModal();
+  renderEaterEditList();
+  renderEaterSelectArea();
+}
+
+function deleteEater(id) {
+  if (!confirm('このプロフィールを削除しますか？')) return;
+  eaterProfiles = eaterProfiles.filter(e => e.id !== id);
+  selectedEaterIds = selectedEaterIds.filter(i => i !== id);
+  localStorage.setItem('dj_eaters', JSON.stringify(eaterProfiles));
+  renderEaterEditList();
+  renderEaterSelectArea();
+}
+
+function renderEaterEditList() {
+  const wrap = document.getElementById('eaterEditList');
+  if (eaterProfiles.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">まだ登録されていません</div>';
+  } else {
+    wrap.innerHTML = eaterProfiles.map(p => {
+      const id = escapeAttr(p.id);
+      const name = escapeHTML(p.name || '未設定');
+      const gender = escapeHTML(p.gender || '');
+      const age = escapeHTML(p.age || '');
+      const likes = escapeHTML(p.likes || '');
+      const dislikes = escapeHTML(p.dislikes || '');
+      return `
+      <div class="eater-edit-item">
+        <div class="eater-edit-header">
+          <span class="eater-edit-name">${name} <span style="color:var(--text-dim);font-size:0.75rem;font-weight:400">${gender}・${age}</span></span>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline" style="padding:5px 12px;font-size:0.75rem" onclick="openModal('${id}')">編集</button>
+            <button class="btn-danger" onclick="deleteEater('${id}')">削除</button>
+          </div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-dim)">
+          ${likes ? `好き：<span style="color:var(--text)">${likes}</span> ` : ''}
+          ${dislikes ? `嫌い・NG：<span style="color:#d08070">${dislikes}</span>` : ''}
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+  document.getElementById('addEaterBtnSetting').style.display = eaterProfiles.length >= 3 ? 'none' : 'flex';
+}
+
+function renderEaterSelectArea() {
+  const wrap = document.getElementById('eaterSelectArea');
+  if (eaterProfiles.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">設定タブで「食べる人」を登録してください</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:12px;letter-spacing:1px">今日食べる人を選んでください（複数可）</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${eaterProfiles.map(p => {
+        const id = escapeAttr(p.id);
+        const checked = selectedEaterIds.includes(p.id) ? 'checked' : '';
+        const name = escapeHTML(p.name || '未設定');
+        const gender = escapeHTML(p.gender || '');
+        const age = escapeHTML(p.age || '');
+        const likes = escapeHTML(p.likes || '');
+        const dislikes = escapeHTML(p.dislikes || '');
+        return `
+        <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 14px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+          <input type="checkbox" value="${id}" ${checked} onchange="toggleEater('${id}',this.checked)" style="accent-color:var(--gold);width:16px;height:16px">
+          <div>
+            <div style="font-weight:700;color:var(--judge-eater);font-size:0.88rem">${name} <span style="color:var(--text-dim);font-weight:400;font-size:0.75rem">${gender}・${age}</span></div>
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-top:2px">
+              ${likes ? `❤️ ${likes} ` : ''} ${dislikes ? `❌ ${dislikes}` : ''}
+            </div>
+          </div>
+        </label>
+      `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function toggleEater(id, checked) {
+  if (checked) { if (!selectedEaterIds.includes(id)) selectedEaterIds.push(id); }
+  else { selectedEaterIds = selectedEaterIds.filter(i => i !== id); }
+}
+
+/**
+ * Gemini API 呼び出し関数 (構造化出力対応の厳密なパラメータ形式)
+ */
+async function callGeminiStructured(prompt, jsonSchema) {
+  const key = (localStorage.getItem('dj_apikey') || '').trim();
+  if (!key) throw new Error('API Keyが設定されていません');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: jsonSchema,
+        temperature: 0.7
+      }
+    })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error?.message || `Gemini API Error: HTTP ${response.status}`);
+  }
+
+  const text = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+  if (!text) {
+    const reason = data.candidates?.[0]?.finishReason || '不明';
+    throw new Error(`AIから返答がありませんでした。(理由: ${reason})`);
+  }
+
+  return JSON.parse(text);
+}
+
+function updateStatus(id, text, isThinking=false, isDone=false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerText = text;
+  el.className = 'judge-prog-status';
+  if (isThinking) el.classList.add('thinking');
+  if (isDone) el.classList.add('done');
+}
+
+async function startJudge() {
+  apiKey = (localStorage.getItem('dj_apikey') || '').trim();
+  if (!apiKey) { alert('設定タブでGemini API Keyを保存してください'); return; }
+  if (ingredients.length === 0) { alert('今日の食材を1つ以上追加してください'); return; }
+
+  const eaters = eaterProfiles.filter(p => selectedEaterIds.includes(p.id));
+  const timeLimit = document.getElementById('cookingTime').value;
+  const genre = document.getElementById('cuisineType');
+  const cuisine = genre ? genre.value : '指定なし';
+  const note = document.getElementById('extraNote').value;
+
+  document.getElementById('judgingOverlay').classList.add('show');
+  updateStatus('statusChef', '待機中');
+  updateStatus('statusWife', '待機中');
+  updateStatus('statusEater', '待機中');
+
+  try {
+    // 1. 料理人の思考
+    document.getElementById('judgingSubText').innerText = '料理人がアイデアを考案中…';
+    updateStatus('statusChef', '思考中…', true);
+    
+    const chefPrompt = `あなたプロの料理人ジャッジです。提示された食材 [${ingredients.join(',')}] ${timeLimit?`制限時間:${timeLimit}`:''} ${cuisine?`ジャンル:${cuisine}`:''} ${note?`要望:${note}`:''} を使った最高の料理提案を2つ考えてください。`;
+    const chefSchema = {
+      type: "OBJECT",
+      properties: {
+        dish1_name: { type: "STRING" },
+        dish1_desc: { type: "STRING" },
+        dish2_name: { type: "STRING" },
+        dish2_desc: { type: "STRING" },
+        chef_comment: { type: "STRING" }
+      },
+      required: ["dish1_name", "dish1_desc", "dish2_name", "dish2_desc", "chef_comment"]
+    };
+
+    const chefProposal = await callGeminiStructured(chefPrompt, chefSchema);
+    updateStatus('statusChef', '完了', false, true);
+
+    // 2 & 3. 主婦と食べる人の審査を【並列処理】で同時に回す
+    document.getElementById('judgingSubText').innerText = 'ジャッジ陣が一斉に審査中…';
+    updateStatus('statusWife', '思考中…', true);
+    updateStatus('statusEater', '思考中…', true);
+
+    const wifePrompt = `あなたは家庭を守る主婦ジャッジです。料理人が提案した以下の2つの料理について、手軽さ・家族受けの観点から審査・採点(各100点満点)してください。\n料理1: ${chefProposal.dish1_name} (${chefProposal.dish1_desc})\n料理2: ${chefProposal.dish2_name} (${chefProposal.dish2_desc})`;
+    const wifeSchema = {
+      type: "OBJECT",
+      properties: {
+        dish1_score: { type: "INTEGER" },
+        dish2_score: { type: "INTEGER" },
+        wife_comment: { type: "STRING" }
+      },
+      required: ["dish1_score", "dish2_score", "wife_comment"]
+    };
+
+    const eaterPrompt = `あなたは料理を食べる人代表のジャッジです。プロフィール: ${JSON.stringify(eaters)} に基づき、以下の2つの料理がどれくらい食べたいかを家族目線で審査し採点(各100点満点)してください。\n料理1: ${chefProposal.dish1_name}\n料理2: ${chefProposal.dish2_name}`;
+    const eaterSchema = {
+      type: "OBJECT",
+      properties: {
+        dish1_score: { type: "INTEGER" },
+        dish2_score: { type: "INTEGER" },
+        eater_comment: { type: "STRING" }
+      },
+      required: ["dish1_score", "dish2_score", "eater_comment"]
+    };
+
+    // 並列実行
+    const [wifeProposal, eaterProposal] = await Promise.all([
+      callGeminiStructured(wifePrompt, wifeSchema),
+      callGeminiStructured(eaterPrompt, eaterSchema)
+    ]);
+
+    updateStatus('statusWife', '完了', false, true);
+    updateStatus('statusEater', '完了', false, true);
+
+    // 4. 総合合議・レシピ生成
+    document.getElementById('judgingSubText').innerText = '最終評決とレシピをまとめています…';
+    
+    const finalPrompt = `あなたは料理合議システムの統合プロセッサです。3人のジャッジ結果を統合し、「本日の決定料理2品」のレシピをそれぞれ作成してください。料理1と料理2、どちらも必ず選定します。
+使える食材: ${JSON.stringify(ingredients)}
+料理人の提案: ${JSON.stringify(chefProposal)}
+主婦の採点: ${JSON.stringify(wifeProposal)}
+食べる人の採点: ${JSON.stringify(eaterProposal)}`;
+
+    const finalSchema = {
+      type: "OBJECT",
+      properties: {
+        verdict: { type: "STRING" },
+        dish1_chef_score: { type: "INTEGER" },
+        dish2_chef_score: { type: "INTEGER" },
+        dish1_title: { type: "STRING" },
+        dish1_ingredients: { type: "ARRAY", items: { type: "STRING" } },
+        dish1_steps: { type: "ARRAY", items: { type: "STRING" } },
+        dish2_title: { type: "STRING" },
+        dish2_ingredients: { type: "ARRAY", items: { type: "STRING" } },
+        dish2_steps: { type: "ARRAY", items: { type: "STRING" } }
+      },
+      required: ["verdict", "dish1_chef_score", "dish2_chef_score", "dish1_title", "dish1_ingredients", "dish1_steps", "dish2_title", "dish2_ingredients", "dish2_steps"]
+    };
+
+    const finalResult = await callGeminiStructured(finalPrompt, finalSchema);
+
+    // 結果の描画へ連携
+    const contextObj = { ingredients, eaters, timeLimit, cuisine, note, chef_proposal: chefProposal, wife_proposal: wifeProposal, eater_proposal: eaterProposal };
+    renderResult(contextObj, finalResult);
+
+  } catch (e) {
+    console.error(e);
+    alert('エラーが発生しました:\n' + e.message + '\n\nもう一度「ΔJudge 開始」を押してみてください。');
+  } finally {
+    document.getElementById('judgingOverlay').classList.remove('show');
+  }
+}
+
+function renderResult(ctx, data) {
+  const d1 = ctx.chef_proposal || {};
+  const d2 = ctx.wife_proposal || {};
+  const d3 = ctx.eater_proposal || {};
+  const finalData = data || {};
+
+  const c_score1 = clampScore(finalData.dish1_chef_score, 85);
+  const c_score2 = clampScore(finalData.dish2_chef_score, 80);
+  const w_score1 = clampScore(d2.dish1_score, 80);
+  const w_score2 = clampScore(d2.dish2_score, 75);
+  const e_score1 = clampScore(d3.dish1_score, 80);
+  const e_score2 = clampScore(d3.dish2_score, 75);
+  const total1 = c_score1 + w_score1 + e_score1;
+  const total2 = c_score2 + w_score2 + e_score2;
+
+  const dishes = [
+    {
+      id: 1,
+      name: finalData.dish1_title || d1.dish1_name || '料理 1',
+      desc: d1.dish1_desc || '',
+      chef: c_score1, wife: w_score1, eater: e_score1, total: total1,
+      ingredients: normalizeArray(finalData.dish1_ingredients),
+      steps: normalizeArray(finalData.dish1_steps)
+    },
+    {
+      id: 2,
+      name: finalData.dish2_title || d1.dish2_name || '料理 2',
+      desc: d1.dish2_desc || '',
+      chef: c_score2, wife: w_score2, eater: e_score2, total: total2,
+      ingredients: normalizeArray(finalData.dish2_ingredients),
+      steps: normalizeArray(finalData.dish2_steps)
+    }
+  ];
+
+  const dishesHTML = dishes.map((d) => `
+    <div class="dish-card" style="border-color:var(--gold);box-shadow:0 2px 12px rgba(212,96,122,0.12)">
+      <div class="dish-rank">🍽️ 決定料理 ${d.id} — TOTAL ${d.total}点</div>
+      <div class="dish-body">
+        <div class="dish-name">${escapeHTML(d.name)}</div>
+        ${d.desc ? `<div class="dish-desc">${escapeHTML(d.desc)}</div>` : ''}
+
+        <div class="judge-scores">
+          <div class="judge-score-row chef-score">
+            <span class="score-label">👨‍🍳 料理人</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:${d.chef}%"></div></div>
+            <span class="score-num">${d.chef}</span>
+          </div>
+          <div class="judge-score-row wife-score">
+            <span class="score-label">👩‍🍳 主婦</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:${d.wife}%"></div></div>
+            <span class="score-num">${d.wife}</span>
+          </div>
+          <div class="judge-score-row eater-score">
+            <span class="score-label">🍽️ 食べる人</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:${d.eater}%"></div></div>
+            <span class="score-num">${d.eater}</span>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <button class="recipe-toggle" onclick="toggleRecipe(this)">
+            <span>📄 レシピを見る</span>
+            <span class="arrow">▼</span>
+          </button>
+          <div class="recipe-content">
+            <div class="recipe-section-title">材料</div>
+            <div class="recipe-ingredients">
+              ${d.ingredients.length ? d.ingredients.map(i => `<span class="recipe-ing-tag">${escapeHTML(i)}</span>`).join('') : '<span class="recipe-ing-tag">材料情報なし</span>'}
+            </div>
+            <div class="recipe-section-title">作り方</div>
+            <ul class="recipe-steps">
+              ${d.steps.length ? d.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('') : '<li>手順情報がありません。</li>'}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const chefComment = d1.chef_comment || 'プロの視点から厳選したメニューです。';
+  const wifeComment = d2.wife_comment || '家庭の事情や作りやすさを考慮してジャッジしました。';
+  const eaterComment = d3.eater_comment || '自分の好みや食べやすさで判定しました。';
+
+  const commentsHTML = `
+    <div class="comment-card chef"><div class="comment-icon">👨‍🍳</div><div><div class="comment-judge">料理人</div><div class="comment-text">${escapeHTML(chefComment)}</div></div></div>
+    <div class="comment-card wife"><div class="comment-icon">👩‍🍳</div><div><div class="comment-judge">主婦</div><div class="comment-text">${escapeHTML(wifeComment)}</div></div></div>
+    <div class="comment-card eater"><div class="comment-icon">🍽️</div><div><div class="comment-judge">食べる人</div><div class="comment-text">${escapeHTML(eaterComment)}</div></div></div>
+  `;
+
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-verdict">
+      <div class="verdict-label">Δ JUDGE 総合評決</div>
+      <div class="verdict-title">本日の料理2品が決定しました</div>
+      <div class="verdict-reason">${escapeHTML(finalData.verdict || '審査員による合議の結果、最適なメニューが選出されました。')}</div>
+    </div>
+    <div class="dishes-grid">${dishesHTML}</div>
+    <div class="card">
+      <div class="card-title">ジャッジコメント</div>
+      <div class="judge-comments">${commentsHTML}</div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="resetJudge()">もう一度審査する</button>
+      <button class="btn" onclick="window.print()">印刷・保存</button>
+    </div>
+  `;
+
+  document.getElementById('resultSection').style.display = 'block';
+  setTimeout(() => { document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' }); }, 100);
+}
+
+function toggleRecipe(btn) {
+  btn.classList.toggle('open');
+  const content = btn.nextElementSibling;
+  if (content) content.classList.toggle('show');
+}
+
+function resetJudge() {
+  document.getElementById('resultSection').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
